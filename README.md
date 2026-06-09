@@ -2,6 +2,8 @@
 
 **Dependency security scanner** — upload a manifest, get CVEs, fix versions, and a health score. No repo required.
 
+🔗 **Live platform: [depvion.com](https://depvion.com)**
+
 [![CI/CD](https://github.com/AslouneYahya/Depvion/actions/workflows/deploy.yml/badge.svg)](https://github.com/AslouneYahya/Depvion/actions)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
