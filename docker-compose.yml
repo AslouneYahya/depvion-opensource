@@ -1,0 +1,96 @@
+# Production deployment with PostgreSQL + Redis + Nginx + TLS.
+#
+# 1. Copy .env.example to .env and fill in real values
+# 2. docker compose up --build -d
+# 3. Access at https://your-domain.com
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: depvion-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  certbot:
+    image: certbot/certbot
+    container_name: depvion-certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+  web:
+    image: ghcr.io/aslouneyahya/depvion-web:${DEPVION_IMAGE_TAG:-latest}
+    container_name: depvion-web
+    restart: unless-stopped
+    expose:
+      - "3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgresql://depvion:${POSTGRES_PASSWORD}@postgres:5432/depvion
+      REDIS_URL: redis://redis:6379
+      DEPVION_MAX_SCAN_DEPS: ${DEPVION_MAX_SCAN_DEPS:-500}
+      DEPVION_MAX_VULN_DETAILS: ${DEPVION_MAX_VULN_DETAILS:-200}
+      DEPVION_OSV_DETAIL_CONCURRENCY: ${DEPVION_OSV_DETAIL_CONCURRENCY:-8}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: depvion-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: depvion
+      POSTGRES_USER: depvion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - depvion-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U depvion -d depvion"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: depvion-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - depvion-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  depvion-pgdata:
+  depvion-redis:
