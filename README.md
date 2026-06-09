@@ -7,6 +7,20 @@
 
 ---
 
+## Preview
+
+### Landing Page
+Upload any dependency manifest directly from the homepage — no account, no repository access required. Paste or drop your file and get results instantly.
+
+![Home](screenshots/depvion-home.png)
+
+### Scan Dashboard
+After a scan, the dashboard breaks down every vulnerable dependency with its CVE ID, severity, and the exact fix version to upgrade to. A health score (0–100) gives you an at-a-glance picture of your project's security posture.
+
+![Dashboard](screenshots/dashboard.png)
+
+---
+
 ## Architecture
 
 ```
