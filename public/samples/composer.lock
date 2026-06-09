@@ -1,0 +1,29 @@
+{
+    "_readme": ["Sample composer.lock for Depvion testing"],
+    "content-hash": "fake",
+    "packages": [
+        {
+            "name": "guzzlehttp/guzzle",
+            "version": "6.5.0",
+            "type": "library"
+        },
+        {
+            "name": "symfony/http-foundation",
+            "version": "4.4.0",
+            "type": "library"
+        },
+        {
+            "name": "monolog/monolog",
+            "version": "1.25.0",
+            "type": "library"
+        },
+        {
+            "name": "twig/twig",
+            "version": "2.10.0",
+            "type": "library"
+        }
+    ],
+    "packages-dev": [],
+    "platform": [],
+    "platform-dev": []
+}

@@ -1,0 +1,9 @@
+{
+  "lockfileVersion": 1,
+  "packages": {
+    "lodash": ["lodash@4.17.15", "abc", {}],
+    "axios": ["axios@0.21.0", "def", {}],
+    "minimist": ["minimist@1.2.5", "ghi", {}],
+    "ws": ["ws@5.2.2", "jkl", {}]
+  }
+}

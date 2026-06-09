@@ -1,0 +1,8 @@
+# Sample Python project with intentionally outdated deps.
+flask==1.0.2
+jinja2==2.10
+requests==2.19.0
+django==2.2.0
+pyyaml==5.1
+urllib3==1.24.1
+cryptography==2.6.1

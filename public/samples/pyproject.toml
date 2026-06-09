@@ -1,0 +1,11 @@
+[tool.poetry]
+name = "depvion-sample-py"
+version = "0.1.0"
+description = "Sample Python project with vulnerable deps"
+
+[tool.poetry.dependencies]
+python = "^3.10"
+flask = "1.0.2"
+jinja2 = "2.10"
+requests = "2.19.0"
+django = "2.2.0"

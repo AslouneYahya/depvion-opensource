@@ -1,0 +1,10 @@
+github.com/gin-gonic/gin v1.6.0 h1:abc123==
+github.com/gin-gonic/gin v1.6.0/go.mod h1:abc123==
+github.com/dgrijalva/jwt-go v3.2.0+incompatible h1:def456==
+github.com/dgrijalva/jwt-go v3.2.0+incompatible/go.mod h1:def456==
+github.com/gogo/protobuf v1.3.1 h1:ghi789==
+github.com/gogo/protobuf v1.3.1/go.mod h1:ghi789==
+github.com/miekg/dns v1.1.25 h1:jkl012==
+github.com/miekg/dns v1.1.25/go.mod h1:jkl012==
+gopkg.in/yaml.v2 v2.2.2 h1:mno345==
+gopkg.in/yaml.v2 v2.2.2/go.mod h1:mno345==

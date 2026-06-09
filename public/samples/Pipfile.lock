@@ -1,0 +1,33 @@
+{
+    "_meta": {
+        "hash": { "sha256": "fake" },
+        "pipfile-spec": 6,
+        "requires": { "python_version": "3.10" },
+        "sources": [
+            { "name": "pypi", "url": "https://pypi.org/simple", "verify_ssl": true }
+        ]
+    },
+    "default": {
+        "flask": {
+            "hashes": ["sha256:fake"],
+            "index": "pypi",
+            "version": "==1.0.2"
+        },
+        "jinja2": {
+            "hashes": ["sha256:fake"],
+            "index": "pypi",
+            "version": "==2.10"
+        },
+        "requests": {
+            "hashes": ["sha256:fake"],
+            "index": "pypi",
+            "version": "==2.19.0"
+        },
+        "django": {
+            "hashes": ["sha256:fake"],
+            "index": "pypi",
+            "version": "==2.2.0"
+        }
+    },
+    "develop": {}
+}

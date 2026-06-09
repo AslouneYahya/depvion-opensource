@@ -1,0 +1,19 @@
+PODS:
+  - Alamofire (5.4.0)
+  - SwiftyJSON (5.0.0)
+  - SDWebImage (5.10.0)
+  - Realm (5.5.0)
+  - Firebase/Core (8.0.0)
+
+DEPENDENCIES:
+  - Alamofire
+  - SwiftyJSON
+  - SDWebImage
+  - Realm
+
+SPEC REPOS:
+  trunk:
+    - Alamofire
+    - SwiftyJSON
+
+COCOAPODS: 1.10.0

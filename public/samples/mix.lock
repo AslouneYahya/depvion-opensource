@@ -1,0 +1,6 @@
+%{
+  "phoenix": {:hex, :phoenix, "1.5.0", "abc", [:mix], [], "hexpm", "abc"},
+  "ecto": {:hex, :ecto, "3.5.0", "def", [:mix], [], "hexpm", "def"},
+  "plug": {:hex, :plug, "1.10.0", "ghi", [:mix], [], "hexpm", "ghi"},
+  "cowboy": {:hex, :cowboy, "2.7.0", "jkl", [:rebar3, :make], [], "hexpm", "jkl"},
+}
