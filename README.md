@@ -12,11 +12,13 @@
 ```
 User ──→ depvion.com ──→ Nginx ──→ Next.js (Node.js)
                                        │
-                          ┌────────────┼────────────┐
-                          ▼            ▼            ▼
-                       Postgres      Redis      OSV.dev API
-                      (scans,      (scheduler,   (CVE data)
-                       users)       cache)
+                          ┌────────────┼────────────┬────────────┐
+                          ▼            ▼            ▼            ▼
+                       Postgres      Redis      OSV.dev API   Prometheus
+                      (scans,      (scheduler,   (CVE data)   (metrics)
+                       users)       cache)                        │
+                                                               Grafana
+                                                            (dashboard)
 ```
 
 ### Stack
@@ -30,6 +32,7 @@ User ──→ depvion.com ──→ Nginx ──→ Next.js (Node.js)
 | Auth | JWT (HS256) + bcrypt + OAuth (Google, GitHub, GitLab) |
 | Container | Docker, Docker Compose |
 | CI/CD | GitHub Actions → GHCR → DigitalOcean Droplet |
+| Monitoring | Prometheus + Grafana (auto-provisioned) |
 
 ---
 
@@ -62,6 +65,8 @@ docker compose up --build -d
 
 ## CI/CD Pipeline
 
+![CI/CD Pipeline](screenshots/cicd-pipeline.png)
+
 The pipeline runs on every push to `main`:
 
 1. **Lint** — ESLint
@@ -69,7 +74,8 @@ The pipeline runs on every push to `main`:
 3. **Build & Publish** — Docker image → `ghcr.io/aslouneyahya/depvion-web`
 4. **Deploy** — SSH → droplet → `docker compose pull && up`
 5. **Health Check** — `curl https://depvion.com/api/health` (retry x12)
-6. **Rollback** — auto-reverts if health check fails
+6. **Smoke Tests** — Playwright E2E tests against the live production app
+7. **Rollback** — auto-reverts if health check or smoke tests fail
 
 Images are tagged with both `:latest` and `:${{ github.sha }}`.
 
@@ -122,15 +128,44 @@ depvion_memory_rss_bytes 125829120
 
 ## Monitoring
 
-```bash
-# Start alongside the app
-docker compose -f docker-compose.yml -f monitoring/docker-compose.yml up -d
+![Grafana Dashboard](screenshots/grafana-dashboard.png)
 
-# Grafana: http://localhost:3001  (admin / admin)
-# Prometheus: http://localhost:9090
+Prometheus scrapes the app's `/api/metrics` endpoint every 15s. Grafana is pre-configured with the Prometheus datasource and an auto-provisioned dashboard (`Depvion App Overview`) showing uptime, memory, and Node.js version.
+
+### Stack
+
+| Service | Role | Port |
+|---|---|---|
+| Prometheus | Metrics storage & querying | 9090 |
+| Grafana | Visualization & dashboards | 3001 |
+
+### Running
+
+Monitoring is integrated into the main Docker Compose stack — it starts automatically with:
+
+```bash
+docker compose up -d
 ```
 
-A pre-built dashboard (`Depvion App Overview`) is auto-provisioned in Grafana.
+### Access
+
+In production, ports are behind a cloud firewall. Use SSH tunnels to access dashboards locally:
+
+```bash
+# Grafana
+ssh -L 3001:localhost:3001 root@&lt;droplet-ip&gt;
+
+# Prometheus (optional)
+ssh -L 9090:localhost:9090 root@&lt;droplet-ip&gt;
+```
+
+Then open http://localhost:3001 (admin / admin) and http://localhost:9090.
+
+### Provisioning
+
+- **Datasource**: Prometheus is configured as the default datasource via `monitoring/grafana/datasources/datasource.yml`
+- **Dashboard**: `Depvion App Overview` is loaded from `monitoring/grafana/dashboards/depvion-overview.json` and set as the home dashboard
+- **Scrape config**: Prometheus targets `web:3000/api/metrics` via `monitoring/prometheus/prometheus.yml`
 
 ---
 
