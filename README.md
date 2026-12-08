@@ -2,15 +2,19 @@
 
 Upload any dependency manifest (`package-lock.json`, `pom.xml`, `requirements.txt`, `go.mod`, `Cargo.lock`, etc.) and get CVEs, fix versions, a 0–100 health score, and a CycloneDX 1.5 SBOM — no repository access required.
 
+### Depvion Landing Page
+
 ![Depvion Landing Page](screenshots/depvion-home.png)
+
+### Depvion Scan Dashboard
 
 ![Depvion Scan Dashboard](screenshots/dashboard.png)
 
 ---
 
-## Architecture & Pipeline
+## DevSecOps CI/CD Pipeline (`Jenkinsfile`)
 
-Built with **Next.js 16 (TypeScript)**, **PostgreSQL 16**, **Redis 7**, **OSV.dev API**, and **Nginx (TLS 1.2/1.3 + rate limiting)**, automated end-to-end with **Jenkins**, **Trivy**, **SonarQube**, **CycloneDX SBOMs**, and **AWS ECR**.
+Built with **Next.js 16 (TypeScript)**, **PostgreSQL 16**, **Redis 7**, **OSV.dev API**, and **Nginx (TLS 1.2/1.3 + rate limiting)**, automated on AWS EC2 (`c7i-flex.large`) with **Jenkins**, **Trivy**, **SonarQube**, **CycloneDX SBOMs**, and **AWS ECR**.
 
 ```mermaid
 flowchart TD
@@ -35,289 +39,323 @@ flowchart TD
 
 ---
 
-## Pipeline Run & Results
+## 7. Pipeline Execution, SonarQube Results & Artifacts
 
-![Depvion Pipeline Success & Archived Artifacts](screenshots/devsecops/pipe-03-depvion-pipeline-result.png)
+### 7.1 Create depvion-devsecops Pipeline Job in Jenkins
 
-**Create depvion-devsecops Pipeline Job** &nbsp;|&nbsp; **Configure Depvion Project in SonarQube**
+![7.1 Create depvion-devsecops Pipeline Job in Jenkins](screenshots/devsecops/80-depvion-job-create.png)
 
-<p>
-  <img src="screenshots/devsecops/pipe-01-depvion-job-create.png" alt="Create depvion-devsecops Pipeline Job" width="49%" />
-  <img src="screenshots/devsecops/pipe-02-depvion-sonar-project.png" alt="Configure Depvion Project in SonarQube" width="49%" />
-</p>
+### 7.2 Configure Pipeline Script from SCM (GitHub Repo & Token)
 
+![7.2 Configure Pipeline Script from SCM (GitHub Repo & Token)](screenshots/devsecops/81-depvion-git-scm.png)
 
----
+### 7.3 Depvion Build #1 Success & Archived Artifacts
 
-## AWS Infrastructure & Security Groups
+![7.3 Depvion Build #1 Success & Archived Artifacts](screenshots/devsecops/82-depvion-pipeline-result.png)
 
-![All 6 AWS EC2 Instances (c7i-flex.large)](screenshots/devsecops/aws-01-all-ec2-instances.png)
+## 1. AWS Infrastructure, Security Groups & EC2 Instances
 
-**Jenkins Controller EC2** &nbsp;|&nbsp; **Jenkins Controller Security Group**
+### 1.1 Jenkins Controller Security Group (Ports 22 & 8080)
 
-<p>
-  <img src="screenshots/devsecops/aws-02-jenkins-controller-ec2.png" alt="Jenkins Controller EC2" width="49%" />
-  <img src="screenshots/devsecops/aws-03-jenkins-controller-sg.png" alt="Jenkins Controller Security Group" width="49%" />
-</p>
+![1.1 Jenkins Controller Security Group (Ports 22 & 8080)](screenshots/devsecops/01-aws-jenkins-controller-sg.png)
 
-**Jenkins Agent (devsecops) EC2** &nbsp;|&nbsp; **Jenkins Agent Security Group**
+### 1.2 Jenkins Agent Security Group (SSH from Controller)
 
-<p>
-  <img src="screenshots/devsecops/aws-04-jenkins-agent-ec2.png" alt="Jenkins Agent (devsecops) EC2" width="49%" />
-  <img src="screenshots/devsecops/aws-05-jenkins-agent-sg.png" alt="Jenkins Agent Security Group" width="49%" />
-</p>
+![1.2 Jenkins Agent Security Group (SSH from Controller)](screenshots/devsecops/02-aws-jenkins-agent-sg.png)
 
-**SonarQube EC2** &nbsp;|&nbsp; **SonarQube Security Group (Port 9000)**
+### 1.3 SonarQube Security Group (Port 9000 & SSH)
 
-<p>
-  <img src="screenshots/devsecops/aws-06-sonarqube-ec2.png" alt="SonarQube EC2" width="49%" />
-  <img src="screenshots/devsecops/aws-07-sonarqube-sg.png" alt="SonarQube Security Group (Port 9000)" width="49%" />
-</p>
+![1.3 SonarQube Security Group (Port 9000 & SSH)](screenshots/devsecops/03-aws-sonarqube-sg.png)
 
-**OWASP ZAP Security Group** &nbsp;|&nbsp; **Agent IAM Role (Step 1)**
+### 1.4 OWASP ZAP DAST Security Group
 
-<p>
-  <img src="screenshots/devsecops/aws-08-dast-zap-sg.png" alt="OWASP ZAP Security Group" width="49%" />
-  <img src="screenshots/devsecops/aws-09-iam-role-agent-1.png" alt="Agent IAM Role (Step 1)" width="49%" />
-</p>
+![1.4 OWASP ZAP DAST Security Group](screenshots/devsecops/04-aws-dast-zap-sg.png)
 
-**Agent IAM Role (Step 2)** &nbsp;|&nbsp; **Agent IAM Role (Step 3)**
+### 1.5 Depvion Staging Security Group (Ports 22, 80, 443)
 
-<p>
-  <img src="screenshots/devsecops/aws-10-iam-role-agent-2.png" alt="Agent IAM Role (Step 2)" width="49%" />
-  <img src="screenshots/devsecops/aws-11-iam-role-agent-3.png" alt="Agent IAM Role (Step 3)" width="49%" />
-</p>
+![1.5 Depvion Staging Security Group (Ports 22, 80, 443)](screenshots/devsecops/05-aws-depvion-stg-sg.png)
 
-**Agent IAM Role (Step 4)** &nbsp;|&nbsp; **Depvion Staging Security Group**
+### 1.6 Jenkins Controller EC2 Instance (c7i-flex.large)
 
-<p>
-  <img src="screenshots/devsecops/aws-12-iam-role-agent-4.png" alt="Agent IAM Role (Step 4)" width="49%" />
-  <img src="screenshots/devsecops/aws-13-depvion-stg-sg.png" alt="Depvion Staging Security Group" width="49%" />
-</p>
+![1.6 Jenkins Controller EC2 Instance (c7i-flex.large)](screenshots/devsecops/06-aws-jenkins-controller-ec2.png)
 
+### 1.7 Jenkins Agent EC2 Instance (c7i-flex.large)
 
-### SSH Access & Host Setup
+![1.7 Jenkins Agent EC2 Instance (c7i-flex.large)](screenshots/devsecops/07-aws-jenkins-agent-ec2.png)
 
-**Local SSH Key Setup (chmod 400)** &nbsp;|&nbsp; **SSH to Jenkins Controller**
+### 1.8 SonarQube EC2 Instance (c7i-flex.large)
 
-<p>
-  <img src="screenshots/devsecops/ssh-01-move-private-key.png" alt="Local SSH Key Setup (chmod 400)" width="49%" />
-  <img src="screenshots/devsecops/ssh-02-to-controller.png" alt="SSH to Jenkins Controller" width="49%" />
-</p>
+![1.8 SonarQube EC2 Instance (c7i-flex.large)](screenshots/devsecops/08-aws-sonarqube-ec2.png)
 
-**SSH to Jenkins Agent** &nbsp;|&nbsp; **SSH to SonarQube**
+### 1.10 All 6 Running EC2 Instances in us-east-1
 
-<p>
-  <img src="screenshots/devsecops/ssh-03-to-agent.png" alt="SSH to Jenkins Agent" width="49%" />
-  <img src="screenshots/devsecops/ssh-04-to-sonarqube.png" alt="SSH to SonarQube" width="49%" />
-</p>
+![1.10 All 6 Running EC2 Instances in us-east-1](screenshots/devsecops/10-aws-all-ec2-instances.png)
 
-**SSH to OWASP ZAP** &nbsp;|&nbsp; **SSH to Depvion Staging EC2**
+## 2. SSH Key Setup & EC2 Access
 
-<p>
-  <img src="screenshots/devsecops/ssh-05-to-dast-zap.png" alt="SSH to OWASP ZAP" width="49%" />
-  <img src="screenshots/devsecops/ssh-06-to-depvion.png" alt="SSH to Depvion Staging EC2" width="49%" />
-</p>
+### 2.1 Move Private Key Locally & Set chmod 400 Permissions
 
+![2.1 Move Private Key Locally & Set chmod 400 Permissions](screenshots/devsecops/11-ssh-move-private-key.png)
 
----
+### 2.2 SSH into Jenkins Controller EC2
 
-## Jenkins Controller & Agent Setup
+![2.2 SSH into Jenkins Controller EC2](screenshots/devsecops/12-ssh-controller.png)
 
-![Jenkins Agent Connected Online](screenshots/devsecops/jenkins-22-agent-connected.png)
+### 2.3 SSH into Jenkins Agent EC2
 
-**Install Java JDK on Controller** &nbsp;|&nbsp; **Add Jenkins Apt Repository**
+![2.3 SSH into Jenkins Agent EC2](screenshots/devsecops/13-ssh-agent.png)
 
-<p>
-  <img src="screenshots/devsecops/jenkins-01-install-java-jdk.png" alt="Install Java JDK on Controller" width="49%" />
-  <img src="screenshots/devsecops/jenkins-02-repo-link.png" alt="Add Jenkins Apt Repository" width="49%" />
-</p>
+### 2.4 SSH into SonarQube EC2
 
-**Install Jenkins Package** &nbsp;|&nbsp; **Configure System Timezone**
+![2.4 SSH into SonarQube EC2](screenshots/devsecops/14-ssh-sonarqube.png)
 
-<p>
-  <img src="screenshots/devsecops/jenkins-03-install-jenkins.png" alt="Install Jenkins Package" width="49%" />
-  <img src="screenshots/devsecops/jenkins-04-set-timezone.png" alt="Configure System Timezone" width="49%" />
-</p>
+### 2.5 SSH into OWASP ZAP EC2
 
-**Start Jenkins Daemon** &nbsp;|&nbsp; **Read initialAdminPassword**
+![2.5 SSH into OWASP ZAP EC2](screenshots/devsecops/15-ssh-dast-zap.png)
 
-<p>
-  <img src="screenshots/devsecops/jenkins-05-start-daemon.png" alt="Start Jenkins Daemon" width="49%" />
-  <img src="screenshots/devsecops/jenkins-06-initial-admin-pwd.png" alt="Read initialAdminPassword" width="49%" />
-</p>
+### 2.6 SSH into Depvion Staging EC2
 
-**Unlock Jenkins UI** &nbsp;|&nbsp; **Install Suggested Plugins**
+![2.6 SSH into Depvion Staging EC2](screenshots/devsecops/16-ssh-depvion.png)
 
-<p>
-  <img src="screenshots/devsecops/jenkins-07-unlock-controller.png" alt="Unlock Jenkins UI" width="49%" />
-  <img src="screenshots/devsecops/jenkins-08-install-plugins.png" alt="Install Suggested Plugins" width="49%" />
-</p>
+## 3. Jenkins Controller Installation
 
-**Create Admin User** &nbsp;|&nbsp; **Configure Jenkins URL**
+### 3.1 Install Java JDK on Jenkins Controller
 
-<p>
-  <img src="screenshots/devsecops/jenkins-09-create-admin-user.png" alt="Create Admin User" width="49%" />
-  <img src="screenshots/devsecops/jenkins-10-configure-url.png" alt="Configure Jenkins URL" width="49%" />
-</p>
+![3.1 Install Java JDK on Jenkins Controller](screenshots/devsecops/17-ctrl-install-java.png)
 
-**Install JDK on Agent** &nbsp;|&nbsp; **Create Dedicated jenkins User**
+### 3.2 Add Official Jenkins Apt Repository
 
-<p>
-  <img src="screenshots/devsecops/jenkins-11-agent-install-jdk.png" alt="Install JDK on Agent" width="49%" />
-  <img src="screenshots/devsecops/jenkins-12-agent-create-user.png" alt="Create Dedicated jenkins User" width="49%" />
-</p>
+![3.2 Add Official Jenkins Apt Repository](screenshots/devsecops/18-ctrl-jenkins-repo.png)
 
-**Generate Ed25519 Key on Controller** &nbsp;|&nbsp; **Authorize Key on Agent**
+### 3.3 Install Jenkins on Controller EC2
 
-<p>
-  <img src="screenshots/devsecops/jenkins-13-controller-ssh-keygen.png" alt="Generate Ed25519 Key on Controller" width="49%" />
-  <img src="screenshots/devsecops/jenkins-14-agent-authorized-keys.png" alt="Authorize Key on Agent" width="49%" />
-</p>
+![3.3 Install Jenkins on Controller EC2](screenshots/devsecops/19-ctrl-install-jenkins.png)
 
-**Test SSH Controller -> Agent** &nbsp;|&nbsp; **Add Permanent Node in Jenkins**
+### 3.4 Set System Timezone
 
-<p>
-  <img src="screenshots/devsecops/jenkins-15-test-ssh-to-agent.png" alt="Test SSH Controller -> Agent" width="49%" />
-  <img src="screenshots/devsecops/jenkins-16-ui-add-agent.png" alt="Add Permanent Node in Jenkins" width="49%" />
-</p>
+![3.4 Set System Timezone](screenshots/devsecops/20-ctrl-timezone.png)
 
-**Set Remote Root & devsecops Label** &nbsp;|&nbsp; **Select SSH Private Key Type**
+### 3.5 Start & Verify Jenkins systemd Service
 
-<p>
-  <img src="screenshots/devsecops/jenkins-17-ui-agent-label-dir.png" alt="Set Remote Root & devsecops Label" width="49%" />
-  <img src="screenshots/devsecops/jenkins-18-ui-agent-key-1.png" alt="Select SSH Private Key Type" width="49%" />
-</p>
+![3.5 Start & Verify Jenkins systemd Service](screenshots/devsecops/21-ctrl-start-daemon.png)
 
-**Add SSH Key Credential** &nbsp;|&nbsp; **Link Agent Private IP & Key**
+### 3.6 Retrieve Initial Jenkins Admin Password
 
-<p>
-  <img src="screenshots/devsecops/jenkins-19-ui-agent-key-2.png" alt="Add SSH Key Credential" width="49%" />
-  <img src="screenshots/devsecops/jenkins-20-ui-link-private-ip.png" alt="Link Agent Private IP & Key" width="49%" />
-</p>
+![3.6 Retrieve Initial Jenkins Admin Password](screenshots/devsecops/22-ctrl-admin-pwd.png)
 
-**Fetch Agent Host Key**
+### 3.7 Unlock Jenkins Controller Web UI
 
-<p><img src="screenshots/devsecops/jenkins-21-fetch-host-key.png" alt="Fetch Agent Host Key" width="75%" /></p>
+![3.7 Unlock Jenkins Controller Web UI](screenshots/devsecops/23-ctrl-unlock.png)
 
+### 3.8 Install Suggested Jenkins Plugins
 
----
+![3.8 Install Suggested Jenkins Plugins](screenshots/devsecops/24-ctrl-plugins.png)
 
-## SonarQube + PostgreSQL Setup
+### 3.9 Create First Jenkins Admin User
 
-**Install Java on SonarQube EC2** &nbsp;|&nbsp; **Install PostgreSQL**
+![3.9 Create First Jenkins Admin User](screenshots/devsecops/25-ctrl-admin-user.png)
 
-<p>
-  <img src="screenshots/devsecops/sonar-01-install-jre.png" alt="Install Java on SonarQube EC2" width="49%" />
-  <img src="screenshots/devsecops/sonar-02-install-postgresql.png" alt="Install PostgreSQL" width="49%" />
-</p>
+### 3.10 Configure Jenkins Instance URL
 
-**Create SonarQube DB & Role** &nbsp;|&nbsp; **Verify PostgreSQL Status**
+![3.10 Configure Jenkins Instance URL](screenshots/devsecops/26-ctrl-url.png)
 
-<p>
-  <img src="screenshots/devsecops/sonar-03-setup-postgresql.png" alt="Create SonarQube DB & Role" width="49%" />
-  <img src="screenshots/devsecops/sonar-04-verify-postgresql.png" alt="Verify PostgreSQL Status" width="49%" />
-</p>
+## 4. Jenkins Agent (`devsecops`) Setup & Connection
 
-**Tune vm.max_map_count & file-max** &nbsp;|&nbsp; **Configure Process ulimits**
+### 4.1 Install Java JDK on Jenkins Agent
 
-<p>
-  <img src="screenshots/devsecops/sonar-05-kernel-sysctl.png" alt="Tune vm.max_map_count & file-max" width="49%" />
-  <img src="screenshots/devsecops/sonar-06-ulimits.png" alt="Configure Process ulimits" width="49%" />
-</p>
+![4.1 Install Java JDK on Jenkins Agent](screenshots/devsecops/27-agent-install-jdk.png)
 
-**Create sonar System User** &nbsp;|&nbsp; **Extract SonarQube in /opt**
+### 4.2 Create Dedicated jenkins User on Agent
 
-<p>
-  <img src="screenshots/devsecops/sonar-07-dedicated-user.png" alt="Create sonar System User" width="49%" />
-  <img src="screenshots/devsecops/sonar-08-install-sonarqube.png" alt="Extract SonarQube in /opt" width="49%" />
-</p>
+![4.2 Create Dedicated jenkins User on Agent](screenshots/devsecops/28-agent-create-user.png)
 
-**Inspect sonar.properties** &nbsp;|&nbsp; **Configure PostgreSQL JDBC URL**
+### 4.3 Generate Ed25519 SSH Key Pair on Controller
 
-<p>
-  <img src="screenshots/devsecops/sonar-09-config-properties.png" alt="Inspect sonar.properties" width="49%" />
-  <img src="screenshots/devsecops/sonar-10-config-postgres-jdbc.png" alt="Configure PostgreSQL JDBC URL" width="49%" />
-</p>
+![4.3 Generate Ed25519 SSH Key Pair on Controller](screenshots/devsecops/29-agent-ssh-keygen.png)
 
-**Create SonarQube systemd Service** &nbsp;|&nbsp; **SonarQube First Login**
+### 4.4 Add Controller Public Key to Agent authorized_keys
 
-<p>
-  <img src="screenshots/devsecops/sonar-11-systemd-service.png" alt="Create SonarQube systemd Service" width="49%" />
-  <img src="screenshots/devsecops/sonar-12-login.png" alt="SonarQube First Login" width="49%" />
-</p>
+![4.4 Add Controller Public Key to Agent authorized_keys](screenshots/devsecops/30-agent-authorized-keys.png)
 
-**Create jenkins-sonar CI User** &nbsp;|&nbsp; **Grant Execute Analysis Permission**
+### 4.5 Verify Passwordless SSH from Controller to Agent
 
-<p>
-  <img src="screenshots/devsecops/sonar-13-create-ci-user.png" alt="Create jenkins-sonar CI User" width="49%" />
-  <img src="screenshots/devsecops/sonar-14-grant-permissions.png" alt="Grant Execute Analysis Permission" width="49%" />
-</p>
+![4.5 Verify Passwordless SSH from Controller to Agent](screenshots/devsecops/31-agent-test-ssh.png)
 
-**Generate CI Analysis Token** &nbsp;|&nbsp; **Create Local Project Screen**
+### 4.6 Register Permanent Agent Node in Jenkins UI
 
-<p>
-  <img src="screenshots/devsecops/sonar-15-generate-token.png" alt="Generate CI Analysis Token" width="49%" />
-  <img src="screenshots/devsecops/sonar-16-project-create-page.png" alt="Create Local Project Screen" width="49%" />
-</p>
+![4.6 Register Permanent Agent Node in Jenkins UI](screenshots/devsecops/32-agent-ui-node.png)
 
-**Clean as You Code Baseline**
+### 4.7 Set Remote Root Directory (/home/jenkins) & devsecops Label
 
-<p><img src="screenshots/devsecops/sonar-17-default-quality-config.png" alt="Clean as You Code Baseline" width="75%" /></p>
+![4.7 Set Remote Root Directory (/home/jenkins) & devsecops Label](screenshots/devsecops/33-agent-ui-label.png)
 
+### 4.8 Select SSH Username with Private Key Credential
 
----
+![4.8 Select SSH Username with Private Key Credential](screenshots/devsecops/34-agent-ui-key-1.png)
 
-## Agent Tooling & Credentials
+### 4.9 Add Controller Private Key for Agent SSH
 
-**Add Trivy Repo Key** &nbsp;|&nbsp; **Install Trivy Binary**
+![4.9 Add Controller Private Key for Agent SSH](screenshots/devsecops/35-agent-ui-key-2.png)
 
-<p>
-  <img src="screenshots/devsecops/tools-01-install-trivy-1.png" alt="Add Trivy Repo Key" width="49%" />
-  <img src="screenshots/devsecops/tools-02-install-trivy-2.png" alt="Install Trivy Binary" width="49%" />
-</p>
+### 4.10 Link Agent Private IP with SSH Credential
 
-**Install AWS CLI v2** &nbsp;|&nbsp; **Verify AWS CLI**
+![4.10 Link Agent Private IP with SSH Credential](screenshots/devsecops/36-agent-ui-link-ip.png)
 
-<p>
-  <img src="screenshots/devsecops/tools-03-install-aws-cli.png" alt="Install AWS CLI v2" width="49%" />
-  <img src="screenshots/devsecops/tools-04-verify-aws-cli.png" alt="Verify AWS CLI" width="49%" />
-</p>
+### 4.11 Append Agent SSH Host Key to known_hosts
 
-**Install Docker Engine** &nbsp;|&nbsp; **Add Users to docker Group**
+![4.11 Append Agent SSH Host Key to known_hosts](screenshots/devsecops/37-agent-host-key.png)
 
-<p>
-  <img src="screenshots/devsecops/tools-05-install-docker.png" alt="Install Docker Engine" width="49%" />
-  <img src="screenshots/devsecops/tools-06-add-docker-group.png" alt="Add Users to docker Group" width="49%" />
-</p>
+### 4.12 Jenkins Agent Online & Connected
 
-**Configure Maven-3.9 Tool** &nbsp;|&nbsp; **Configure Node-20 Tool**
+![4.12 Jenkins Agent Online & Connected](screenshots/devsecops/38-agent-connected.png)
 
-<p>
-  <img src="screenshots/devsecops/tools-07-jenkins-maven-tool.png" alt="Configure Maven-3.9 Tool" width="49%" />
-  <img src="screenshots/devsecops/tools-08-jenkins-nodejs-tool.png" alt="Configure Node-20 Tool" width="49%" />
-</p>
+## 5. SonarQube + PostgreSQL Setup & CI Credentials
 
-**Configure SonarScanner Plugin** &nbsp;|&nbsp; **Add GitHub Credential Type**
+### 5.1 Install Java Runtime on SonarQube EC2
 
-<p>
-  <img src="screenshots/devsecops/tools-09-jenkins-sonar-plugin.png" alt="Configure SonarScanner Plugin" width="49%" />
-  <img src="screenshots/devsecops/tools-10-cred-github-1.png" alt="Add GitHub Credential Type" width="49%" />
-</p>
+![5.1 Install Java Runtime on SonarQube EC2](screenshots/devsecops/39-sonar-install-jre.png)
 
-**Save GitHub Credential** &nbsp;|&nbsp; **Add Sonar Secret Text Type**
+### 5.2 Install PostgreSQL on SonarQube EC2
 
-<p>
-  <img src="screenshots/devsecops/tools-11-cred-github-2.png" alt="Save GitHub Credential" width="49%" />
-  <img src="screenshots/devsecops/tools-12-cred-sonar-1.png" alt="Add Sonar Secret Text Type" width="49%" />
-</p>
+![5.2 Install PostgreSQL on SonarQube EC2](screenshots/devsecops/40-sonar-install-postgres.png)
 
-**Save Sonar Token Credential** &nbsp;|&nbsp; **Generate withCredentials Snippet**
+### 5.3 Create sonar Role & sonarqube Database
 
-<p>
-  <img src="screenshots/devsecops/tools-13-cred-sonar-2.png" alt="Save Sonar Token Credential" width="49%" />
-  <img src="screenshots/devsecops/tools-14-sonar-snippet-gen.png" alt="Generate withCredentials Snippet" width="49%" />
-</p>
+![5.3 Create sonar Role & sonarqube Database](screenshots/devsecops/41-sonar-setup-postgres.png)
+
+### 5.4 Verify PostgreSQL Service Status
+
+![5.4 Verify PostgreSQL Service Status](screenshots/devsecops/42-sonar-verify-postgres.png)
+
+### 5.5 Set vm.max_map_count & fs.file-max Kernel Limits
+
+![5.5 Set vm.max_map_count & fs.file-max Kernel Limits](screenshots/devsecops/43-sonar-sysctl.png)
+
+### 5.6 Configure ulimits for SonarQube
+
+![5.6 Configure ulimits for SonarQube](screenshots/devsecops/44-sonar-ulimits.png)
+
+### 5.7 Create Dedicated sonar System User
+
+![5.7 Create Dedicated sonar System User](screenshots/devsecops/45-sonar-user.png)
+
+### 5.8 SonarQube Web Login Screen
+
+![5.8 SonarQube Web Login Screen](screenshots/devsecops/46-sonar-login-ui.png)
+
+### 5.9 Download & Extract SonarQube Community in /opt
+
+![5.9 Download & Extract SonarQube Community in /opt](screenshots/devsecops/47-sonar-install-opt.png)
+
+### 5.10 SonarQube Create Local Project Dashboard
+
+![5.10 SonarQube Create Local Project Dashboard](screenshots/devsecops/48-sonar-dashboard.png)
+
+### 5.11 Configure PostgreSQL JDBC Connection in sonar.properties
+
+![5.11 Configure PostgreSQL JDBC Connection in sonar.properties](screenshots/devsecops/49-sonar-jdbc-config.png)
+
+### 5.13 Select Clean as You Code Baseline
+
+![5.13 Select Clean as You Code Baseline](screenshots/devsecops/51-sonar-clean-as-you-code.png)
+
+### 5.14 Create & Enable SonarQube systemd Service
+
+![5.14 Create & Enable SonarQube systemd Service](screenshots/devsecops/52-sonar-systemd.png)
+
+### 5.16 Verify SonarQube Configuration File
+
+![5.16 Verify SonarQube Configuration File](screenshots/devsecops/54-sonar-config-file.png)
+
+### 5.17 Create jenkins-sonar CI User in SonarQube
+
+![5.17 Create jenkins-sonar CI User in SonarQube](screenshots/devsecops/55-sonar-ci-user.png)
+
+### 5.18 Grant Execute Analysis Permission to jenkins-sonar
+
+![5.18 Grant Execute Analysis Permission to jenkins-sonar](screenshots/devsecops/56-sonar-ci-permissions.png)
+
+### 5.19 Generate Jenkins Token in SonarQube
+
+![5.19 Generate Jenkins Token in SonarQube](screenshots/devsecops/57-sonar-generate-token.png)
+
+### 5.20 Select Secret Text Credential Type in Jenkins
+
+![5.20 Select Secret Text Credential Type in Jenkins](screenshots/devsecops/58-jenkins-sonar-cred-1.png)
+
+### 5.21 Save SonarQube Token Credential in Jenkins
+
+![5.21 Save SonarQube Token Credential in Jenkins](screenshots/devsecops/59-jenkins-sonar-cred-2.png)
+
+## 6. Agent Tooling, IAM Role, ECR & Jenkins Job Config
+
+### 6.2 Select Username with Password for GitHub PAT
+
+![6.2 Select Username with Password for GitHub PAT](screenshots/devsecops/61-jenkins-github-cred-1.png)
+
+### 6.3 Configure GitHub Credential in Jenkins
+
+![6.3 Configure GitHub Credential in Jenkins](screenshots/devsecops/62-jenkins-github-cred-2.png)
+
+### 6.5 Add Trivy Repository Key on Agent
+
+![6.5 Add Trivy Repository Key on Agent](screenshots/devsecops/64-agent-trivy-1.png)
+
+### 6.6 Install Trivy Scanner on Agent
+
+![6.6 Install Trivy Scanner on Agent](screenshots/devsecops/65-agent-trivy-2.png)
+
+### 6.7 Generate withCredentials Groovy Snippet
+
+![6.7 Generate withCredentials Groovy Snippet](screenshots/devsecops/66-jenkins-snippet-gen.png)
+
+### 6.8 Create IAM Role for Jenkins Agent EC2 (Step 1)
+
+![6.8 Create IAM Role for Jenkins Agent EC2 (Step 1)](screenshots/devsecops/67-aws-iam-role-1.png)
+
+### 6.9 Attach ECR Permissions to Agent IAM Role (Step 2)
+
+![6.9 Attach ECR Permissions to Agent IAM Role (Step 2)](screenshots/devsecops/68-aws-iam-role-2.png)
+
+### 6.10 Review & Create Agent IAM Role (Step 3)
+
+![6.10 Review & Create Agent IAM Role (Step 3)](screenshots/devsecops/69-aws-iam-role-3.png)
+
+### 6.11 Attach IAM Role to devsecops Agent EC2 (Step 4)
+
+![6.11 Attach IAM Role to devsecops Agent EC2 (Step 4)](screenshots/devsecops/70-aws-iam-role-4.png)
+
+### 6.13 Install AWS CLI v2 on Agent
+
+![6.13 Install AWS CLI v2 on Agent](screenshots/devsecops/72-agent-awscli-install.png)
+
+### 6.14 Verify AWS CLI on Agent
+
+![6.14 Verify AWS CLI on Agent](screenshots/devsecops/73-agent-awscli-verify.png)
+
+### 6.15 Install Docker Engine on Agent
+
+![6.15 Install Docker Engine on Agent](screenshots/devsecops/74-agent-docker-install.png)
+
+### 6.16 Add jenkins & ubuntu Users to docker Group
+
+![6.16 Add jenkins & ubuntu Users to docker Group](screenshots/devsecops/75-agent-docker-group.png)
+
+### 6.17 Configure SonarScanner Plugin in Jenkins Tools
+
+![6.17 Configure SonarScanner Plugin in Jenkins Tools](screenshots/devsecops/76-jenkins-sonar-plugin.png)
+
+### 6.18 Configure Node-20 in Jenkins Tools
+
+![6.18 Configure Node-20 in Jenkins Tools](screenshots/devsecops/77-jenkins-nodejs-tool.png)
+
+### 6.19 Create Depvion Local Project in SonarQube
+
+![6.19 Create Depvion Local Project in SonarQube](screenshots/devsecops/78-sonar-depvion-local.png)
+
+### 6.20 Create Immutable depvion-devsecops ECR Repository
+
+![6.20 Create Immutable depvion-devsecops ECR Repository](screenshots/devsecops/79-aws-depvion-ecr.png)
 
 
 ---
@@ -335,5 +373,3 @@ npm run dev
 chmod +x init-ssl.sh && ./init-ssl.sh your-domain.com your@email.com
 docker compose up -d
 ```
-
-Supports **25 parsers across 16 ecosystems** (npm, Yarn, pnpm, Bun, Maven, Gradle, sbt, PyPI, Pipenv, Poetry, Conda, Composer, Cargo, Go, RubyGems, NuGet, Swift, CocoaPods, Pub, Hex, Conan, CRAN, Haskell, GitHub Actions).
