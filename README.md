@@ -14,14 +14,14 @@ Upload any dependency manifest (`package-lock.json`, `pom.xml`, `requirements.tx
 
 ## DevSecOps CI/CD Pipeline (`Jenkinsfile`)
 
-Built with **Next.js 16 (TypeScript)**, **PostgreSQL 16**, **Redis 7**, **OSV.dev API**, and **Nginx (TLS 1.2/1.3 + rate limiting)**, automated on AWS EC2 (`c7i-flex.large`) with **Jenkins**, **Trivy**, **SonarQube**, **CycloneDX SBOMs**, and **AWS ECR**.
+Built with **Next.js 16 (TypeScript)**, **PostgreSQL 16**, **Redis 7**, **OSV.dev API**, and **Nginx (TLS 1.2/1.3 + rate limiting)**, automated end-to-end on AWS EC2 (`c7i-flex.large`) with **Jenkins**, **Trivy**, **SonarQube**, **CycloneDX SBOMs**, **AWS ECR**, and **AWS Secrets Manager**.
 
 ```mermaid
 flowchart TD
     G["Git Push -> Jenkins (devsecops Agent)"] --> L["1. Lint & Typecheck
 (npm ci && lint && typecheck)"]
     L --> SCA["2. Trivy FS Scan
-(trivy-fs-report.json)"]
+(--skip-dirs public/samples -> trivy-fs-report.json)"]
     SCA --> SQ["3. SonarQube Scan
 (SonarScanner + Quality Gate)"]
     SQ --> ECR_IN["4. ECR Login
@@ -34,7 +34,11 @@ flowchart TD
 (trivy-image-report.json)"]
     IMG --> PUSH["8. Push to AWS ECR
 (:BUILD_NUMBER & :latest)"]
-    PUSH --> ART["Archive Reports, SBOM & Infra Configs"]
+    PUSH --> STG["9. Deploy to Staging EC2 (SSH)
+(AWS Secrets Manager .env + openssl cert + Compose)"]
+    STG --> VER["10. Verify Staging (curl)
+(/api/health + POST /api/scan smoke test)"]
+    VER --> ART["Archive Reports, SBOM & Infra Configs"]
 ```
 
 ---
@@ -343,7 +347,7 @@ flowchart TD
 
 ![6.20 Create Immutable depvion-devsecops ECR Repository](screenshots/devsecops/79-aws-depvion-ecr.png)
 
-## 7. Pipeline Execution, SonarQube Results & Artifacts
+## 7. CI Build, SAST, SCA, SBOM & ECR Push Execution
 
 ### 7.1 Create depvion-devsecops Pipeline Job in Jenkins
 
@@ -353,9 +357,59 @@ flowchart TD
 
 ![7.2 Configure Pipeline Script from SCM (GitHub Repo & Token)](screenshots/devsecops/81-depvion-git-scm.png)
 
-### 7.3 Depvion Build #1 Success & Archived Artifacts
+### 7.3 Depvion Build #1 ECR Push & Archived Artifacts
 
-![7.3 Depvion Build #1 Success & Archived Artifacts](screenshots/devsecops/82-depvion-pipeline-result.png)
+![7.3 Depvion Build #1 ECR Push & Archived Artifacts](screenshots/devsecops/82-depvion-pipeline-result.png)
+
+## 8. Staging IAM Roles, Secrets Manager, Staging Deployment & Verification
+
+### 8.1 Create Staging EC2 IAM Role Policy (ECR ReadOnly)
+
+![8.1 Create Staging EC2 IAM Role Policy (ECR ReadOnly)](screenshots/devsecops/83-stg-iam-role-1.png)
+
+### 8.2 Review & Name Staging ECR Pull IAM Role
+
+![8.2 Review & Name Staging ECR Pull IAM Role](screenshots/devsecops/84-stg-iam-role-2.png)
+
+### 8.3 Attach ECR ReadOnly + Secrets Manager ReadOnly to depvion-stg Role
+
+![8.3 Attach ECR ReadOnly + Secrets Manager ReadOnly to depvion-stg Role](screenshots/devsecops/85-stg-depvion-role-policies.png)
+
+### 8.4 Attach depvion-stg IAM Role to EC2
+
+![8.4 Attach depvion-stg IAM Role to EC2](screenshots/devsecops/86-stg-depvion-attach-role.png)
+
+### 8.5 Store Plaintext Staging .env in AWS Secrets Manager
+
+![8.5 Store Plaintext Staging .env in AWS Secrets Manager](screenshots/devsecops/87-stg-depvion-secret-1.png)
+
+### 8.6 Name Secret depvion/staging in AWS Secrets Manager
+
+![8.6 Name Secret depvion/staging in AWS Secrets Manager](screenshots/devsecops/88-stg-depvion-secret-2.png)
+
+### 8.7 Select SSH Username with Private Key for Staging Deploy
+
+![8.7 Select SSH Username with Private Key for Staging Deploy](screenshots/devsecops/89-stg-jenkins-ssh-cred-1.png)
+
+### 8.8 Save stg-ssh-key Credential in Jenkins (Private Key Redacted)
+
+![8.8 Save stg-ssh-key Credential in Jenkins (Private Key Redacted)](screenshots/devsecops/90-stg-jenkins-ssh-cred-2.png)
+
+### 8.9 Install SSH Agent Plugin in Jenkins
+
+![8.9 Install SSH Agent Plugin in Jenkins](screenshots/devsecops/91-stg-jenkins-ssh-plugin.png)
+
+### 8.10 Install Docker, Compose Plugin & AWS CLI on depvion-stg EC2
+
+![8.10 Install Docker, Compose Plugin & AWS CLI on depvion-stg EC2](screenshots/devsecops/92-stg-depvion-docker-awscli.png)
+
+### 8.11 Depvion Final Pipeline (#12) — Deploy & Verify Staging Green
+
+![8.11 Depvion Final Pipeline (#12) — Deploy & Verify Staging Green](screenshots/devsecops/93-stg-depvion-final-stages.png)
+
+### 8.12 Depvion Final Build (#12) — Archived Security & Infra Artifacts
+
+![8.12 Depvion Final Build (#12) — Archived Security & Infra Artifacts](screenshots/devsecops/94-stg-depvion-final-artifacts.png)
 
 
 ---
