@@ -39,20 +39,6 @@ flowchart TD
 
 ---
 
-## 7. Pipeline Execution, SonarQube Results & Artifacts
-
-### 7.1 Create depvion-devsecops Pipeline Job in Jenkins
-
-![7.1 Create depvion-devsecops Pipeline Job in Jenkins](screenshots/devsecops/80-depvion-job-create.png)
-
-### 7.2 Configure Pipeline Script from SCM (GitHub Repo & Token)
-
-![7.2 Configure Pipeline Script from SCM (GitHub Repo & Token)](screenshots/devsecops/81-depvion-git-scm.png)
-
-### 7.3 Depvion Build #1 Success & Archived Artifacts
-
-![7.3 Depvion Build #1 Success & Archived Artifacts](screenshots/devsecops/82-depvion-pipeline-result.png)
-
 ## 1. AWS Infrastructure, Security Groups & EC2 Instances
 
 ### 1.1 Jenkins Controller Security Group (Ports 22 & 8080)
@@ -356,6 +342,20 @@ flowchart TD
 ### 6.20 Create Immutable depvion-devsecops ECR Repository
 
 ![6.20 Create Immutable depvion-devsecops ECR Repository](screenshots/devsecops/79-aws-depvion-ecr.png)
+
+## 7. Pipeline Execution, SonarQube Results & Artifacts
+
+### 7.1 Create depvion-devsecops Pipeline Job in Jenkins
+
+![7.1 Create depvion-devsecops Pipeline Job in Jenkins](screenshots/devsecops/80-depvion-job-create.png)
+
+### 7.2 Configure Pipeline Script from SCM (GitHub Repo & Token)
+
+![7.2 Configure Pipeline Script from SCM (GitHub Repo & Token)](screenshots/devsecops/81-depvion-git-scm.png)
+
+### 7.3 Depvion Build #1 Success & Archived Artifacts
+
+![7.3 Depvion Build #1 Success & Archived Artifacts](screenshots/devsecops/82-depvion-pipeline-result.png)
 
 
 ---
