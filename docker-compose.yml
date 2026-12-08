@@ -22,7 +22,7 @@ services:
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
 
   web:
-    image: ghcr.io/aslouneyahya/depvion-web:${DEPVION_IMAGE_TAG:-latest}
+    image: ${IMAGE_REPO:-depvion-web}:${DEPVION_IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env
